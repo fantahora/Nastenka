@@ -1,17 +1,16 @@
 <!DOCTYPE html>
-<html lang="cs" class="light">
+<html lang="cs" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Moje Stěna | Osobní nástěnka</title>
-    <!-- Načtení moderního písma Inter -->
+    <title>Osobní stěna</title>
+    <!-- Písmo Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS pro moderní responzivní vzhled -->
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        // Konfigurace Tailwindu pro podporu tmavého režimu a písma Inter
         tailwind.config = {
             darkMode: 'class',
             theme: {
@@ -24,79 +23,54 @@
         }
     </script>
     <style>
-        /* Vlastní jemné styly pro plynulé přechody a scrollbary */
-        body {
-            transition: background-color 0.25s ease, color 0.25s ease;
-        }
         .card-enter {
-            animation: fadeSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: fadeSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         @keyframes fadeSlideIn {
-            from {
-                opacity: 0;
-                transform: translateY(12px) scale(0.98);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+            from { opacity: 0; transform: translateY(10px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
-        /* Skrytí posuvníku u horizontálního filtru na mobilech */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
-    <!-- HORNÍ NAVIGAČNÍ LIŠTA -->
-    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border-b border-slate-200/80 dark:border-slate-800">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-            <!-- Logo / Název -->
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm shadow-indigo-500/30">
+    <!-- HORNÍ LIŠTA -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-slate-900/85 border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Logo a stav synchronizace -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm shadow-indigo-500/30 shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
                     </svg>
                 </div>
-                <h1 class="font-bold text-lg sm:text-xl tracking-tight">Moje Stěna</h1>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 min-w-0">
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight truncate">Osobní stěna</h1>
+                    <!-- Odznak stavu -->
+                    <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700 w-fit">
+                        <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                        <span id="syncText">Lokální režim</span>
+                    </span>
+                </div>
             </div>
 
-            <!-- Nástroje vpravo: Export, Import, Tmavý režim -->
-            <div class="flex items-center gap-1.5 sm:gap-2">
-                <!-- Export zálohy -->
-                <button onclick="exportData()" title="Stáhnout zálohu do souboru (.json)" class="p-2 sm:px-3 sm:py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+            <!-- Akce vpravo -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="refreshWall()" id="refreshBtn" title="Načíst aktuální stav" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition flex items-center gap-1.5">
+                    <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                     </svg>
-                    <span class="hidden sm:inline">Export</span>
+                    <span class="hidden sm:inline">Obnovit</span>
                 </button>
 
-                <!-- Import zálohy -->
-                <label title="Nahrát zálohu ze souboru (.json)" class="cursor-pointer p-2 sm:px-3 sm:py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5">
+                <button onclick="openSettings()" class="px-3 py-2 rounded-xl text-xs font-medium bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 transition flex items-center gap-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                     </svg>
-                    <span class="hidden sm:inline">Import</span>
-                    <input type="file" id="importInput" accept=".json" class="hidden" onchange="importData(event)">
-                </label>
-
-                <div class="h-5 w-px bg-slate-200 dark:bg-slate-800 mx-1"></div>
-
-                <!-- Přepínač Dark / Light mode -->
-                <button onclick="toggleTheme()" id="themeToggleBtn" aria-label="Přepnout barevný režim" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <!-- Ikona slunce (zobrazí se v dark mode) -->
-                    <svg id="sunIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                    </svg>
-                    <!-- Ikona měsíce (zobrazí se v light mode) -->
-                    <svg id="moonIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
-                    </svg>
+                    <span class="hidden sm:inline">Nastavení GitHubu</span>
                 </button>
             </div>
         </div>
@@ -105,96 +79,102 @@
     <!-- HLAVNÍ OBSAH -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
-        <!-- FORMULÁŘ PRO PŘIDÁNÍ NOVÉ POLOŽKY -->
+        <!-- FORMULÁŘ PRO PŘIDÁNÍ KARTY -->
         <section class="max-w-2xl mx-auto mb-8">
-            <form id="addCardForm" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 transition-all focus-within:ring-2 focus-within:ring-indigo-500/40 focus-within:border-indigo-500">
-                <!-- Hlavní text / poznámka -->
+            <form id="addCardForm" class="bg-slate-900 rounded-2xl border border-slate-800 p-4 sm:p-5 shadow-lg shadow-black/20 focus-within:border-indigo-500/70 transition-colors">
+                <!-- Nadpis -->
                 <div class="mb-3">
-                    <textarea 
-                        id="noteText" 
-                        rows="2" 
+                    <input
+                        type="text"
+                        id="cardTitle"
                         required
-                        placeholder="Napiš poznámku, myšlenku nebo popis odkazu..." 
-                        class="w-full bg-transparent text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-base resize-none focus:outline-none"
-                    ></textarea>
-                </div>
-
-                <!-- Odkaz (URL) -->
-                <div class="mb-4 flex items-center gap-2 bg-slate-50 dark:bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-200/70 dark:border-slate-800">
-                    <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
-                    </svg>
-                    <input 
-                        type="text" 
-                        id="noteUrl" 
-                        placeholder="Vložit odkaz (nepovinné, např. youtube.com/...)" 
-                        class="w-full bg-transparent text-sm text-slate-700 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none"
+                        placeholder="Nadpis..."
+                        class="w-full bg-transparent text-slate-100 placeholder-slate-500 text-base font-semibold focus:outline-none"
                     >
                 </div>
 
-                <!-- Spodní lišta formuláře: Výběr štítku a tlačítko Přidat -->
-                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <!-- Štítky (kategorie) -->
+                <!-- Odkaz (URL) -->
+                <div class="mb-3 flex items-center gap-2 bg-slate-950/70 px-3 py-2 rounded-xl border border-slate-800">
+                    <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+                    </svg>
+                    <input
+                        type="text"
+                        id="cardUrl"
+                        placeholder="Odkaz (nepovinné, např. github.com)"
+                        class="w-full bg-transparent text-sm text-slate-200 placeholder-slate-500 focus:outline-none"
+                    >
+                </div>
+
+                <!-- Poznámka -->
+                <div class="mb-4">
+                    <textarea
+                        id="cardNote"
+                        rows="2"
+                        placeholder="Poznámka nebo popis (nepovinné)..."
+                        class="w-full bg-slate-950/40 px-3 py-2 rounded-xl border border-slate-800/80 text-sm text-slate-200 placeholder-slate-500 resize-none focus:outline-none focus:border-slate-700"
+                    ></textarea>
+                </div>
+
+                <!-- Výběr kategorie a tlačítko Přidat -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="flex flex-wrap items-center gap-1.5" id="categorySelector">
-                        <button type="button" data-cat="odkaz" class="cat-btn active px-3 py-1.5 rounded-xl text-xs font-medium transition border border-blue-200 bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:border-blue-800 dark:text-blue-300">
+                        <button type="button" data-cat="odkaz" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium transition border border-blue-500/40 bg-blue-500/15 text-blue-300">
                             🔗 Odkaz
                         </button>
-                        <button type="button" data-cat="poznamka" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium transition border border-transparent bg-slate-100 text-slate-600 hover:bg-slate-200/70 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+                        <button type="button" data-cat="poznamka" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium transition border border-transparent bg-slate-800 text-slate-400 hover:bg-slate-700">
                             📝 Poznámka
                         </button>
-                        <button type="button" data-cat="napad" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium transition border border-transparent bg-slate-100 text-slate-600 hover:bg-slate-200/70 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+                        <button type="button" data-cat="napad" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium transition border border-transparent bg-slate-800 text-slate-400 hover:bg-slate-700">
                             💡 Nápad
                         </button>
-                        <button type="button" data-cat="dulezite" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium transition border border-transparent bg-slate-100 text-slate-600 hover:bg-slate-200/70 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+                        <button type="button" data-cat="dulezite" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-medium transition border border-transparent bg-slate-800 text-slate-400 hover:bg-slate-700">
                             🔥 Důležité
                         </button>
                     </div>
 
-                    <!-- Odesílací tlačítko -->
-                    <button type="submit" class="ml-auto px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-sm font-medium shadow-sm shadow-indigo-500/25 transition flex items-center gap-1.5">
+                    <button type="submit" id="submitBtn" class="ml-auto px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] disabled:opacity-50 text-white text-sm font-medium shadow-sm shadow-indigo-500/25 transition flex items-center gap-1.5">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                         </svg>
-                        Připnout na stěnu
+                        Připnout
                     </button>
                 </div>
             </form>
         </section>
 
-        <!-- VYHLEDÁVÁNÍ A FILTROVÁNÍ -->
+        <!-- FILTRY A VYHLEDÁVÁNÍ -->
         <section class="mb-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <!-- Filtrační tlačítka -->
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0" id="filterBar">
-                <button onclick="setFilter('all')" data-filter="all" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 transition">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+                <button onclick="setFilter('all')" data-filter="all" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-900 transition">
                     Vše (<span id="count-all">0</span>)
                 </button>
-                <button onclick="setFilter('odkaz')" data-filter="odkaz" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    🔗 Odkazy
+                <button onclick="setFilter('odkaz')" data-filter="odkaz" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 transition">
+                    🔗 Odkaz
                 </button>
-                <button onclick="setFilter('poznamka')" data-filter="poznamka" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    📝 Poznámky
+                <button onclick="setFilter('poznamka')" data-filter="poznamka" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 transition">
+                    📝 Poznámka
                 </button>
-                <button onclick="setFilter('napad')" data-filter="napad" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    💡 Nápady
+                <button onclick="setFilter('napad')" data-filter="napad" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 transition">
+                    💡 Nápad
                 </button>
-                <button onclick="setFilter('dulezite')" data-filter="dulezite" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <button onclick="setFilter('dulezite')" data-filter="dulezite" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 transition">
                     🔥 Důležité
                 </button>
             </div>
 
-            <!-- Vyhledávací pole -->
             <div class="relative sm:w-64">
-                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                 </svg>
-                <input 
-                    type="text" 
-                    id="searchInput" 
+                <input
+                    type="text"
+                    id="searchInput"
                     oninput="renderWall()"
-                    placeholder="Hledat na stěně..." 
-                    class="w-full pl-9 pr-8 py-1.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition"
+                    placeholder="Hledat na stěně..."
+                    class="w-full pl-9 pr-8 py-1.5 rounded-xl text-sm bg-slate-900 border border-slate-800 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition"
                 >
-                <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -202,248 +182,459 @@
             </div>
         </section>
 
-        <!-- MŘÍŽKA S KARTAMI (STĚNA) -->
+        <!-- MŘÍŽKA S KARTAMI -->
         <section id="wallGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 items-start">
-            <!-- Karty se sem vykreslí dynamicky pomocí JavaScriptu -->
+            <!-- Karty vykreslí JS -->
         </section>
 
-        <!-- PRÁZDNÝ STAV (když nic neodpovídá filtru nebo je stěna prázdná) -->
+        <!-- PRÁZDNÝ STAV -->
         <div id="emptyState" class="hidden text-center py-16 px-4">
-            <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-900 text-slate-400 flex items-center justify-center mx-auto mb-4">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-14 h-14 rounded-2xl bg-slate-900 border border-slate-800 text-slate-500 flex items-center justify-center mx-auto mb-4">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
                 </svg>
             </div>
-            <h3 class="text-base font-semibold text-slate-700 dark:text-slate-200 mb-1">Zatím tu nic není</h3>
-            <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto">Přidej svůj první odkaz nebo poznámku pomocí formuláře nahoře, nebo změň filtr vyhledávání.</p>
+            <h3 class="text-base font-semibold text-slate-200 mb-1">Stěna je prázdná</h3>
+            <p class="text-sm text-slate-500 max-w-sm mx-auto">Přidej první kartu nahoře, nebo změň filtr vyhledávání.</p>
         </div>
 
     </main>
 
-    <!-- PATIČKA -->
-    <footer class="py-6 text-center text-xs text-slate-400 dark:text-slate-600">
-        Data se ukládají automaticky do paměti tohoto prohlížeče (LocalStorage).
-    </footer>
+    <!-- MODAL: NASTAVENÍ GITHUBU -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+                <h2 class="font-semibold text-base text-slate-100">Nastavení GitHubu</h2>
+                <button onclick="closeSettings()" class="p-1 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
 
-    <!-- NOTIFIKAČNÍ TOAST (pro zkopírování, smazání s možností Zpět, chyby) -->
+            <form id="settingsForm" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">GitHub uživatelské jméno (owner)</label>
+                    <input type="text" id="ghOwner" placeholder="např. novakjan" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Název repozitáře (repo)</label>
+                    <input type="text" id="ghRepo" placeholder="např. moje-stena" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Větev (Branch)</label>
+                        <input type="text" id="ghBranch" value="main" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Soubor s daty</label>
+                        <input type="text" id="ghPath" value="data.json" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Přístupový klíč (Personal Access Token)</label>
+                    <input type="password" id="ghToken" placeholder="github_pat_..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+                    <p class="text-[11px] text-slate-500 mt-1.5">Klíč se ukládá pouze lokálně v paměti tvého prohlížeče, nikdy se neodesílá do kódu stránky.</p>
+                </div>
+
+                <div class="pt-2 flex items-center justify-between gap-2">
+                    <button type="button" onclick="disconnectGitHub()" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-500/10 transition">
+                        Odpojit (lokální režim)
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeSettings()" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                            Zrušit
+                        </button>
+                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition">
+                            Uložit a připojit
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFIKACE -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- SKRYTÝ INPUT PRO KOPÍROVÁNÍ DO SCHRÁNKY -->
-    <textarea id="clipboardHelper" class="fixed -top-96 left-0 opacity-0 pointer-events-none"></textarea>
-
-    <!-- JAVASCRIPT LOGIKA -->
     <script>
         // ==========================================
-        // 1. KONFIGURACE A STAV APLIKACE
+        // 1. KONSTANTY A STAV APLIKACE
         // ==========================================
-        const STORAGE_KEY = 'moje_stena_items_v1';
-        const THEME_KEY = 'moje_stena_theme';
+        const LOCAL_DATA_KEY = 'osobni_stena_local_v2';
+        const GH_CONFIG_KEY = 'osobni_stena_gh_config_v1';
 
         let items = [];
+        let fileSha = null; // SHA hash souboru data.json na GitHubu (nutné pro PUT)
         let selectedCategory = 'odkaz';
         let currentFilter = 'all';
-        let lastDeletedItem = null;
-        let lastDeletedIndex = -1;
+        let isSyncing = false;
 
-        // Definice barev a ikon pro jednotlivé kategorie
+        let ghConfig = {
+            owner: '',
+            repo: '',
+            branch: 'main',
+            path: 'data.json',
+            token: ''
+        };
+
         const CATEGORIES = {
             odkaz: {
                 label: 'Odkaz',
                 icon: '🔗',
-                badgeClass: 'bg-blue-50 text-blue-700 border-blue-200/80 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/60',
-                btnActiveClass: 'border-blue-200 bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:border-blue-800 dark:text-blue-300'
+                badge: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+                btnActive: 'border-blue-500/40 bg-blue-500/15 text-blue-300'
             },
             poznamka: {
                 label: 'Poznámka',
                 icon: '📝',
-                badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60',
-                btnActiveClass: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-300'
+                badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+                btnActive: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
             },
             napad: {
                 label: 'Nápad',
                 icon: '💡',
-                badgeClass: 'bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60',
-                btnActiveClass: 'border-amber-200 bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:border-amber-800 dark:text-amber-300'
+                badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+                btnActive: 'border-amber-500/40 bg-amber-500/15 text-amber-300'
             },
             dulezite: {
                 label: 'Důležité',
                 icon: '🔥',
-                badgeClass: 'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/60',
-                btnActiveClass: 'border-rose-200 bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:border-rose-800 dark:text-rose-300'
+                badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+                btnActive: 'border-rose-500/40 bg-rose-500/15 text-rose-300'
             }
         };
 
         // ==========================================
-        // 2. INICIALIZACE PŘI NAČTENÍ STRÁNKY
+        // 2. INICIALIZACE A AUTO-DETEKCE GITHUB PAGES
         // ==========================================
         document.addEventListener('DOMContentLoaded', () => {
-            initTheme();
-            loadItems();
+            loadConfig();
             setupCategoryButtons();
-            setupForm();
-            renderWall();
+            setupForms();
+            refreshWall();
         });
 
-        // Nastavení světlého / tmavého režimu
-        function initTheme() {
-            const savedTheme = localStorage.getItem(THEME_KEY);
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            
-            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-                document.documentElement.classList.add('dark');
-                document.getElementById('sunIcon').classList.remove('hidden');
-                document.getElementById('moonIcon').classList.add('hidden');
-            } else {
-                document.documentElement.classList.remove('dark');
-                document.getElementById('sunIcon').classList.add('hidden');
-                document.getElementById('moonIcon').classList.remove('hidden');
+        function loadConfig() {
+            try {
+                const saved = localStorage.getItem(GH_CONFIG_KEY);
+                if (saved) {
+                    ghConfig = { ...ghConfig, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.error('Chyba načítání konfigurace:', e);
+            }
+
+            // Automatická detekce owner a repo, pokud web běží na *.github.io
+            const host = window.location.hostname;
+            if (host.endsWith('.github.io')) {
+                const detectedOwner = host.replace('.github.io', '');
+                const pathParts = window.location.pathname.split('/').filter(Boolean);
+                const detectedRepo = pathParts.length > 0 ? pathParts[0] : `${detectedOwner}.github.io`;
+
+                if (!ghConfig.owner) ghConfig.owner = detectedOwner;
+                if (!ghConfig.repo) ghConfig.repo = detectedRepo;
             }
         }
 
-        function toggleTheme() {
-            const html = document.documentElement;
-            const isDark = html.classList.toggle('dark');
-            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-            
-            document.getElementById('sunIcon').classList.toggle('hidden', !isDark);
-            document.getElementById('moonIcon').classList.toggle('hidden', isDark);
+        function isGitHubConfigured() {
+            return Boolean(ghConfig.owner && ghConfig.repo && ghConfig.token);
         }
 
-        // Načtení dat z LocalStorage (nebo vytvoření uvítacích karet při prvním spuštění)
-        function loadItems() {
+        // ==========================================
+        // 3. UTF-8 BASE64 KÓDOVÁNÍ (PRO ČESKOU DIAKRITIKU)
+        // ==========================================
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binary = '';
+            for (let i = 0; i < bytes.length; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return btoa(binary);
+        }
+
+        function base64ToUtf8(base64) {
+            const cleanBase64 = base64.replace(/\s/g, '');
+            const binary = atob(cleanBase64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return new TextDecoder().decode(bytes);
+        }
+
+        // ==========================================
+        // 4. GITHUB API SYNCHRONIZACE (ČTENÍ A ZÁPIS)
+        // ==========================================
+        async function refreshWall() {
+            const icon = document.getElementById('refreshIcon');
+            icon.classList.add('animate-spin');
+
+            if (!isGitHubConfigured()) {
+                loadLocalItems();
+                setSyncStatus('local', 'Lokální režim');
+                renderWall();
+                icon.classList.remove('animate-spin');
+                return;
+            }
+
+            setSyncStatus('loading', 'Načítám...');
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
+                const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${ghConfig.path}?ref=${encodeURIComponent(ghConfig.branch || 'main')}`;
+                const headers = {
+                    'Accept': 'application/vnd.github+json',
+                    'Authorization': `Bearer ${ghConfig.token}`
+                };
+
+                const res = await fetch(url, { headers, cache: 'no-store' });
+
+                if (res.status === 404) {
+                    // Soubor data.json zatím neexistuje – vytvoří se při prvním uložení
+                    items = [];
+                    fileSha = null;
+                    setSyncStatus('connected', 'Připojeno k GitHubu');
+                    renderWall();
+                    return;
+                }
+
+                if (!res.ok) {
+                    handleApiError(res.status);
+                    setSyncStatus('error', 'Chyba připojení');
+                    return;
+                }
+
+                const data = await res.json();
+                fileSha = data.sha;
+                const jsonText = base64ToUtf8(data.content);
+                const parsed = JSON.parse(jsonText);
+                items = Array.isArray(parsed) ? parsed : [];
+
+                setSyncStatus('connected', 'Připojeno k GitHubu');
+                renderWall();
+            } catch (err) {
+                console.error(err);
+                showToast('Nepodařilo se spojit s GitHubem.', 'error');
+                setSyncStatus('error', 'Chyba sítě');
+            } finally {
+                icon.classList.remove('animate-spin');
+            }
+        }
+
+        async function saveItemsToTarget(successMessage) {
+            // Lokální fallback, pokud GitHub není nastaven
+            if (!isGitHubConfigured()) {
+                localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(items));
+                renderWall();
+                showToast(successMessage === 'Uloženo na GitHub' ? 'Uloženo lokálně' : successMessage);
+                return true;
+            }
+
+            if (isSyncing) return false;
+            isSyncing = true;
+            setSyncStatus('loading', 'Ukládám...');
+
+            try {
+                const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${ghConfig.path}`;
+                const contentBase64 = utf8ToBase64(JSON.stringify(items, null, 2));
+
+                const payload = {
+                    message: 'Aktualizace stěny',
+                    content: contentBase64,
+                    branch: ghConfig.branch || 'main'
+                };
+                if (fileSha) {
+                    payload.sha = fileSha;
+                }
+
+                const res = await fetch(url, {
+                    method: 'PUT',
+                    headers: {
+                        'Accept': 'application/vnd.github+json',
+                        'Authorization': `Bearer ${ghConfig.token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!res.ok) {
+                    handleApiError(res.status);
+                    setSyncStatus('error', 'Chyba ukládání');
+                    return false;
+                }
+
+                const result = await res.json();
+                fileSha = result.content.sha;
+                setSyncStatus('connected', 'Připojeno k GitHubu');
+                renderWall();
+                showToast(successMessage);
+                return true;
+            } catch (err) {
+                console.error(err);
+                showToast('Chyba sítě při ukládání na GitHub.', 'error');
+                setSyncStatus('error', 'Chyba sítě');
+                return false;
+            } finally {
+                isSyncing = false;
+            }
+        }
+
+        function handleApiError(status) {
+            if (status === 401) {
+                showToast('Chyba 401: Neplatný nebo vypršelý přístupový klíč.', 'error');
+            } else if (status === 403) {
+                showToast('Chyba 403: Klíč nemá oprávnění „Contents: Read and write“.', 'error');
+            } else if (status === 409) {
+                showToast('Chyba 409: Soubor byl změněn jinde. Klikni na Obnovit.', 'error');
+            } else {
+                showToast(`Chyba GitHub API (kód ${status}).`, 'error');
+            }
+        }
+
+        function loadLocalItems() {
+            try {
+                const raw = localStorage.getItem(LOCAL_DATA_KEY);
                 if (raw !== null) {
                     items = JSON.parse(raw);
                 } else {
-                    // Uvítací kartičky při úplně prvním otevření
                     items = [
                         {
-                            id: 'welcome-1',
-                            text: 'Vítej na své osobní stěně! Sem si můžeš bez přihlašování ukládat odkazy, rychlé poznámky nebo nápady.',
+                            id: 'demo-1',
+                            title: 'Vítej na Osobní stěně',
                             url: '',
+                            note: 'Teď běžíš v lokálním režimu. Pro ukládání přímo do GitHubu klikni vpravo nahoře na „Nastavení GitHubu“ a vlož svůj přístupový klíč.',
                             category: 'poznamka',
                             createdAt: new Date().toISOString()
-                        },
-                        {
-                            id: 'welcome-2',
-                            text: 'Vše se ukládá automaticky do tvého prohlížeče. Pokud chceš data přenést třeba na mobil, použij vpravo nahoře tlačítko Export.',
-                            url: 'https://pages.github.com',
-                            category: 'odkaz',
-                            createdAt: new Date(Date.now() - 60000).toISOString()
-                        },
-                        {
-                            id: 'welcome-3',
-                            text: 'Tyto ukázkové kartičky můžeš kdykoliv smazat ikonou koše v pravém horním rohu karty.',
-                            url: '',
-                            category: 'dulezite',
-                            createdAt: new Date(Date.now() - 120000).toISOString()
                         }
                     ];
-                    saveItems();
                 }
-            } catch (e) {
-                console.error('Chyba při načítání dat:', e);
+            } catch {
                 items = [];
             }
         }
 
-        function saveItems() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-            } catch (e) {
-                showToast('Nepodařilo se uložit data do prohlížeče.', 'error');
-            }
+        function setSyncStatus(state, text) {
+            const dot = document.getElementById('syncDot');
+            const label = document.getElementById('syncText');
+            label.textContent = text;
+
+            dot.className = 'w-1.5 h-1.5 rounded-full ';
+            if (state === 'connected') dot.className += 'bg-emerald-400';
+            else if (state === 'loading') dot.className += 'bg-indigo-400 animate-pulse';
+            else if (state === 'error') dot.className += 'bg-rose-500';
+            else dot.className += 'bg-amber-400';
         }
 
         // ==========================================
-        // 3. OVLÁDÁNÍ FORMULÁŘE A PŘIDÁVÁNÍ KARET
+        // 5. FORMULÁŘE, PŘIDÁVÁNÍ A MAZÁNÍ
         // ==========================================
         function setupCategoryButtons() {
             const buttons = document.querySelectorAll('.cat-btn');
             buttons.forEach(btn => {
                 btn.addEventListener('click', () => {
                     selectedCategory = btn.dataset.cat;
-                    
-                    // Reset vzhledu všech tlačítek
                     buttons.forEach(b => {
-                        b.className = 'cat-btn px-3 py-1.5 rounded-xl text-xs font-medium transition border border-transparent bg-slate-100 text-slate-600 hover:bg-slate-200/70 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700';
+                        b.className = 'cat-btn px-3 py-1.5 rounded-xl text-xs font-medium transition border border-transparent bg-slate-800 text-slate-400 hover:bg-slate-700';
                     });
-                    
-                    // Zvýraznění vybraného tlačítka
-                    const activeStyle = CATEGORIES[selectedCategory].btnActiveClass;
-                    btn.className = `cat-btn active px-3 py-1.5 rounded-xl text-xs font-medium transition border ${activeStyle}`;
+                    btn.className = `cat-btn px-3 py-1.5 rounded-xl text-xs font-medium transition border ${CATEGORIES[selectedCategory].btnActive}`;
                 });
             });
         }
 
-        function setupForm() {
-            const form = document.getElementById('addCardForm');
-            const textInput = document.getElementById('noteText');
-            const urlInput = document.getElementById('noteUrl');
-
-            // Odeslání formuláře pomocí Ctrl+Enter nebo Cmd+Enter v textovém poli
-            textInput.addEventListener('keydown', (e) => {
-                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                    e.preventDefault();
-                    form.dispatchEvent(new Event('submit'));
-                }
-            });
-
-            form.addEventListener('submit', (e) => {
+        function setupForms() {
+            // Formulář pro přidání karty
+            document.getElementById('addCardForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
-                
-                const text = textInput.value.trim();
-                let url = urlInput.value.trim();
+                if (isSyncing) return;
 
-                if (!text) return;
+                const titleEl = document.getElementById('cardTitle');
+                const urlEl = document.getElementById('cardUrl');
+                const noteEl = document.getElementById('cardNote');
+                const submitBtn = document.getElementById('submitBtn');
 
-                // Automatické doplnění https:// pokud uživatel zadal jen doménu (např. seznam.cz)
+                const title = titleEl.value.trim();
+                let url = urlEl.value.trim();
+                const note = noteEl.value.trim();
+
+                if (!title) return;
                 if (url && !/^https?:\/\//i.test(url)) {
                     url = 'https://' + url;
                 }
 
                 const newItem = {
-                    id: 'item-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
-                    text: text,
-                    url: url,
+                    id: 'card-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                    title,
+                    url,
+                    note,
                     category: selectedCategory,
                     createdAt: new Date().toISOString()
                 };
 
-                // Přidání na začátek seznamu
+                submitBtn.disabled = true;
                 items.unshift(newItem);
-                saveItems();
 
-                // Vyčištění formuláře
-                textInput.value = '';
-                urlInput.value = '';
-
-                // Pokud byl aktivní filtr, který by novou kartu skryl, přepneme na "Vše"
-                if (currentFilter !== 'all' && currentFilter !== selectedCategory) {
-                    setFilter('all');
+                const ok = await saveItemsToTarget('Uloženo na GitHub');
+                if (ok) {
+                    titleEl.value = '';
+                    urlEl.value = '';
+                    noteEl.value = '';
+                    if (currentFilter !== 'all' && currentFilter !== selectedCategory) {
+                        setFilter('all');
+                    }
                 } else {
+                    // Vrácení zpět při chybě ukládání
+                    items.shift();
                     renderWall();
                 }
+                submitBtn.disabled = false;
+            });
 
-                showToast('Připnuto na stěnu');
+            // Formulář nastavení GitHubu
+            document.getElementById('settingsForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                ghConfig = {
+                    owner: document.getElementById('ghOwner').value.trim(),
+                    repo: document.getElementById('ghRepo').value.trim(),
+                    branch: document.getElementById('ghBranch').value.trim() || 'main',
+                    path: document.getElementById('ghPath').value.trim() || 'data.json',
+                    token: document.getElementById('ghToken').value.trim()
+                };
+                localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
+                closeSettings();
+                refreshWall();
             });
         }
 
+        async function deleteItem(id) {
+            if (isSyncing) return;
+            const idx = items.findIndex(i => i.id === id);
+            if (idx === -1) return;
+
+            const removed = items[idx];
+            items.splice(idx, 1);
+            renderWall();
+
+            const ok = await saveItemsToTarget('Smazáno');
+            if (!ok) {
+                items.splice(idx, 0, removed);
+                renderWall();
+            }
+        }
+
         // ==========================================
-        // 4. VYKRESLENÍ STĚNY, FILTROVÁNÍ A HLEDÁNÍ
+        // 6. VYKRESLENÍ STĚNY A FILTRY
         // ==========================================
         function setFilter(filter) {
             currentFilter = filter;
-            
             document.querySelectorAll('.filter-btn').forEach(btn => {
                 if (btn.dataset.filter === filter) {
-                    btn.className = 'filter-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 transition';
+                    btn.className = 'filter-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-900 transition';
                 } else {
-                    btn.className = 'filter-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+                    btn.className = 'filter-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 transition';
                 }
             });
-
             renderWall();
         }
 
@@ -455,219 +646,90 @@
         function renderWall() {
             const grid = document.getElementById('wallGrid');
             const emptyState = document.getElementById('emptyState');
-            const searchInput = document.getElementById('searchInput');
-            const clearBtn = document.getElementById('clearSearchBtn');
-            const searchQuery = searchInput.value.trim().toLowerCase();
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
 
-            // Zobrazení křížku ve vyhledávání
-            clearBtn.classList.toggle('hidden', searchQuery.length === 0);
-
-            // Aktualizace počtu všech položek
+            document.getElementById('clearSearchBtn').classList.toggle('hidden', query.length === 0);
             document.getElementById('count-all').textContent = items.length;
 
-            // Filtrování položek
-            const filteredItems = items.filter(item => {
-                const matchesCategory = currentFilter === 'all' || item.category === currentFilter;
-                const matchesSearch = !searchQuery || 
-                    item.text.toLowerCase().includes(searchQuery) || 
-                    (item.url && item.url.toLowerCase().includes(searchQuery));
-                return matchesCategory && matchesSearch;
+            const filtered = items.filter(item => {
+                const matchCat = currentFilter === 'all' || item.category === currentFilter;
+                const matchSearch = !query ||
+                    (item.title && item.title.toLowerCase().includes(query)) ||
+                    (item.note && item.note.toLowerCase().includes(query)) ||
+                    (item.url && item.url.toLowerCase().includes(query));
+                return matchCat && matchSearch;
             });
 
             grid.innerHTML = '';
 
-            if (filteredItems.length === 0) {
+            if (filtered.length === 0) {
                 emptyState.classList.remove('hidden');
                 return;
-            } else {
-                emptyState.classList.add('hidden');
             }
+            emptyState.classList.add('hidden');
 
-            // Vytvoření jednotlivých karet
-            filteredItems.forEach(item => {
+            filtered.forEach(item => {
                 const cat = CATEGORIES[item.category] || CATEGORIES.poznamka;
                 const domain = item.url ? extractDomain(item.url) : '';
-                const formattedDate = formatDate(item.createdAt);
+                const dateStr = formatDate(item.createdAt);
 
                 const card = document.createElement('article');
-                card.className = 'card-enter group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4';
+                card.className = 'card-enter bg-slate-900 rounded-2xl border border-slate-800 p-5 shadow-sm hover:border-slate-700 transition flex flex-col justify-between gap-4';
 
                 card.innerHTML = `
                     <div>
-                        <!-- Horní řádek karty: Štítek a akční tlačítka -->
                         <div class="flex items-center justify-between gap-2 mb-3">
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-medium border ${cat.badgeClass}">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-medium border ${cat.badge}">
                                 <span>${cat.icon}</span>
                                 <span>${cat.label}</span>
                             </span>
-
-                            <!-- Akce: Kopírovat a Smazat -->
-                            <div class="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
-                                <button onclick="copyItem('${item.id}')" title="Zkopírovat obsah" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-400 transition">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                                    </svg>
-                                </button>
-                                <button onclick="deleteItem('${item.id}')" title="Smazat ze stěny" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/60 dark:hover:text-rose-400 transition">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                    </svg>
-                                </button>
-                            </div>
+                            <button onclick="deleteItem('${item.id}')" class="px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition">
+                                Smazat
+                            </button>
                         </div>
 
-                        <!-- Text poznámky -->
-                        <p class="text-slate-700 dark:text-slate-200 text-sm sm:text-base leading-relaxed whitespace-pre-wrap break-words">${escapeHTML(item.text)}</p>
+                        <h3 class="text-slate-100 font-semibold text-base mb-1.5 break-words">${escapeHTML(item.title || '')}</h3>
+                        ${item.note ? `<p class="text-slate-400 text-sm leading-relaxed whitespace-pre-wrap break-words">${escapeHTML(item.note)}</p>` : ''}
                     </div>
 
-                    <!-- Spodní část: Odkaz (pokud existuje) a datum -->
-                    <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex flex-col gap-2">
+                    <div class="pt-3 border-t border-slate-800/80 flex flex-col gap-2">
                         ${item.url ? `
-                            <a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50/70 dark:bg-slate-950/60 dark:hover:bg-indigo-950/40 border border-slate-200/70 dark:border-slate-800 text-xs font-medium text-indigo-600 dark:text-indigo-400 transition group/link">
-                                <span class="truncate flex items-center gap-1.5">
-                                    <svg class="w-3.5 h-3.5 shrink-0 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                    </svg>
-                                    <span class="truncate">${escapeHTML(domain)}</span>
-                                </span>
-                                <span class="text-[11px] text-slate-400 group-hover/link:text-indigo-500 shrink-0">Otevřít &rarr;</span>
+                            <a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/70 hover:bg-indigo-500/15 border border-slate-800 hover:border-indigo-500/40 text-xs font-medium text-indigo-400 transition">
+                                <span class="truncate">${escapeHTML(domain)}</span>
+                                <span class="shrink-0">Otevřít &rarr;</span>
                             </a>
                         ` : ''}
-                        <div class="text-[11px] text-slate-400 dark:text-slate-500 flex justify-between items-center">
-                            <span>${formattedDate}</span>
-                        </div>
+                        <div class="text-[11px] text-slate-500">${dateStr}</div>
                     </div>
                 `;
-
                 grid.appendChild(card);
             });
         }
 
         // ==========================================
-        // 5. MAZÁNÍ (S MOŽNOSTÍ VRÁTIT ZPĚT) A KOPÍROVÁNÍ
+        // 7. MODAL NASTAVENÍ A POMOCNÉ FUNKCE
         // ==========================================
-        function deleteItem(id) {
-            const index = items.findIndex(i => i.id === id);
-            if (index === -1) return;
-
-            // Uložení pro případné vrácení zpět (Undo)
-            lastDeletedItem = items[index];
-            lastDeletedIndex = index;
-
-            items.splice(index, 1);
-            saveItems();
-            renderWall();
-
-            showUndoToast('Položka byla smazána');
+        function openSettings() {
+            document.getElementById('ghOwner').value = ghConfig.owner || '';
+            document.getElementById('ghRepo').value = ghConfig.repo || '';
+            document.getElementById('ghBranch').value = ghConfig.branch || 'main';
+            document.getElementById('ghPath').value = ghConfig.path || 'data.json';
+            document.getElementById('ghToken').value = ghConfig.token || '';
+            document.getElementById('settingsModal').classList.remove('hidden');
         }
 
-        function undoDelete() {
-            if (!lastDeletedItem) return;
-            
-            items.splice(lastDeletedIndex, 0, lastDeletedItem);
-            lastDeletedItem = null;
-            lastDeletedIndex = -1;
-            
-            saveItems();
-            renderWall();
-            
-            // Odstranění toastu
-            const container = document.getElementById('toastContainer');
-            container.innerHTML = '';
-            showToast('Položka byla obnovena');
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.add('hidden');
         }
 
-        function copyItem(id) {
-            const item = items.find(i => i.id === id);
-            if (!item) return;
-
-            // Pokud má položka URL, zkopírujeme URL, jinak text poznámky
-            const contentToCopy = item.url ? `${item.text}\n${item.url}` : item.text;
-
-            const helper = document.getElementById('clipboardHelper');
-            helper.value = contentToCopy;
-            helper.select();
-            helper.setSelectionRange(0, 99999);
-
-            try {
-                document.execCommand('copy');
-                showToast('Zkopírováno do schránky');
-            } catch (err) {
-                showToast('Kopírování se nezdařilo', 'error');
-            }
+        function disconnectGitHub() {
+            ghConfig.token = '';
+            localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
+            closeSettings();
+            refreshWall();
+            showToast('Přepnuto do lokálního režimu');
         }
 
-        // ==========================================
-        // 6. EXPORT A IMPORT ZÁLOHY (.JSON)
-        // ==========================================
-        function exportData() {
-            if (items.length === 0) {
-                showToast('Na stěně zatím není co exportovat.', 'error');
-                return;
-            }
-
-            const dataStr = JSON.stringify(items, null, 2);
-            const blob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            
-            const dateStr = new Date().toISOString().slice(0, 10);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `moje-stena-zaloha-${dateStr}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-
-            showToast('Záloha byla stažena');
-        }
-
-        function importData(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const imported = JSON.parse(e.target.result);
-                    if (!Array.isArray(imported)) {
-                        throw new Error('Neplatný formát souboru');
-                    }
-
-                    // Sloučení bez duplicit podle ID
-                    const existingIds = new Set(items.map(i => i.id));
-                    let addedCount = 0;
-
-                    imported.forEach(item => {
-                        if (item && item.text && !existingIds.has(item.id)) {
-                            items.push({
-                                id: item.id || 'imp-' + Date.now() + Math.random(),
-                                text: String(item.text),
-                                url: item.url ? String(item.url) : '',
-                                category: CATEGORIES[item.category] ? item.category : 'poznamka',
-                                createdAt: item.createdAt || new Date().toISOString()
-                            });
-                            addedCount++;
-                        }
-                    });
-
-                    // Seřazení od nejnovějších
-                    items.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-                    saveItems();
-                    renderWall();
-                    showToast(`Importováno ${addedCount} položek`);
-                } catch (err) {
-                    showToast('Chyba: Soubor zálohy je poškozený.', 'error');
-                }
-                // Reset inputu, aby šel nahrát stejný soubor znovu
-                event.target.value = '';
-            };
-            reader.readAsText(file);
-        }
-
-        // ==========================================
-        // 7. POMOCNÉ FUNKCE (BEZPEČNOST, FORMÁTOVÁNÍ, TOASTY)
-        // ==========================================
         function escapeHTML(str) {
             const div = document.createElement('div');
             div.textContent = str;
@@ -676,17 +738,15 @@
 
         function extractDomain(url) {
             try {
-                const parsed = new URL(url);
-                return parsed.hostname.replace(/^www\./, '');
+                return new URL(url).hostname.replace(/^www\./, '');
             } catch {
                 return url;
             }
         }
 
-        function formatDate(isoString) {
+        function formatDate(iso) {
             try {
-                const date = new Date(isoString);
-                return date.toLocaleDateString('cs-CZ', {
+                return new Date(iso).toLocaleDateString('cs-CZ', {
                     day: 'numeric',
                     month: 'short',
                     hour: '2-digit',
@@ -700,48 +760,18 @@
         function showToast(message, type = 'normal') {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
-            
-            const bgClass = type === 'error' 
-                ? 'bg-rose-600 text-white' 
-                : 'bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900';
+            const color = type === 'error'
+                ? 'bg-rose-600 text-white border-rose-500'
+                : 'bg-slate-800 text-slate-100 border-slate-700';
 
-            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 transition-all transform translate-y-2 opacity-0 ${bgClass}`;
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-medium transition-all duration-200 ${color}`;
             toast.textContent = message;
-
             container.appendChild(toast);
-
-            // Animace zobrazení
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
 
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
                 setTimeout(() => toast.remove(), 250);
-            }, 2800);
-        }
-
-        function showUndoToast(message) {
-            const container = document.getElementById('toastContainer');
-            container.innerHTML = ''; // Zobrazíme jen jeden undo toast
-
-            const toast = document.createElement('div');
-            toast.className = 'pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900 flex items-center gap-3 transition-all';
-            toast.innerHTML = `
-                <span>${message}</span>
-                <button onclick="undoDelete()" class="px-2 py-1 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white font-semibold transition">
-                    Vrátit zpět
-                </button>
-            `;
-
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                if (toast.parentNode) {
-                    toast.classList.add('opacity-0');
-                    setTimeout(() => toast.remove(), 250);
-                }
-            }, 5000);
+            }, 3200);
         }
     </script>
 </body>
